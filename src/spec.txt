@@ -1,0 +1,76 @@
+Trawl query syntax
+
+A bare word matches part of a file or folder name. Case and accents do not count.
+  report            names containing "report"
+  report budget     both words (space = AND)
+  jpg|png           either one (| binds tighter than space)
+  !draft            not "draft"
+  <a b>|c           grouping
+  "new folder"      a phrase; quotes also make | ! < > : literal
+  *.log  img_??     wildcards match the whole name
+  src\main          a \ or / makes the term match the full path
+
+If nothing matches, Trawl tries close spellings and words further up the path, and says so in a note.
+
+Filters
+  ext:pdf;docx      by extension
+  type:image        audio video image doc code archive exe (also short: image: or audio:live)
+  file:  folder:    only files / only folders (also file:report)
+  size:>10mb        also >= < <= , 1kb..2mb ; units b kb mb gb tb
+                    or empty tiny small medium large huge gigantic
+  dm:today          modified: today yesterday thisweek thismonth thisyear
+  dm:last7d         last N min h d w mo y
+  dm:>2026-03       dates: YYYY, YYYY-MM, YYYY-MM-DD, a..b
+  dc:2026           created, same values as dm:
+  rc:last2h         created or modified
+  in:C:\Users       anywhere below a folder (quote paths with spaces: in:"C:\Program Files")
+  parent:D:\data    directly inside a folder
+  shell:downloads   below desktop, documents, downloads, pictures, music, videos, appdata ...
+  depth:<3          number of parent folders; root: means none
+  len:>100          name length
+  attrib:h          r h s d a l and more: hidden, system, folder, archive, link
+  filelist:a.txt;b  exactly these names
+  count:50          stop after 50 results
+
+How a word matches (put in front: case:README, path:case:Src)
+  case:  accents:   letter case or accents count
+  path:temp         match against the full path
+  ww:art            as a whole word
+  exact:hosts       the whole name; also startwith: and endwith:
+  literal:a*b       * and ? are ordinary characters
+  similar:recieve   one or two typos allowed
+  regex:^v\d+\.zip$ regular expression (quote it if it has spaces, | or <> outside brackets)
+
+Folders
+  empty:            nothing inside
+  child:cargo.toml  holds something of this name directly
+  childcount:>100   also childfilecount: and childfoldercount:
+  folder: size:>1gb the size of a folder is the size of everything in it
+
+Duplicates
+  dupe:             the same name somewhere else; namepartdupe: whatever the extension
+  sizedupe:         the same size; dmdupe: and dcdupe: the same date
+
+What is in files (read on demand, so narrow with ext: or in: first; not combinable with |)
+  content:TODO      text, in source and text files (accents only in UTF-8 and UTF-16) and in documents
+                    (docx xlsx pptx rtf odt; pdf and others if Windows has a filter for them)
+  !content:"x y"    files without it
+  regex:content:\d{4}-\d\d   also case:content:
+  width:>=3840      pictures and videos: width: height: bitdepth: dimensions:1920x1080
+  orientation:portrait       or landscape, square
+  duration:>10min   music and videos: 3:30 , 1h..2h
+  artist:bach       music: artist: album: genre: title: track: year: comment:
+  author:smith      documents: author: title: comment:
+
+Sorting: relevance (default), name, path, size, extension, modified, created.
+size, modified and created list the biggest / newest first; reverse flips it.
+
+Names that voidtools Everything uses for these (datemodified: wfn: infolder: ...) work too.
+
+Examples
+  invoice ext:pdf dm:thisyear
+  in:C:\Users\me\projects type:code content:"api_key"
+  folder:node_modules !in:C:\Windows
+  type:video height:>=2160 !path:backup
+  sizedupe: size:>100mb   with sort=size
+  trawl spec <- this text

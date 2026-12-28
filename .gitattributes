@@ -1,0 +1,2 @@
+package/*.cmd text eol=crlf
+package/*.txt text eol=crlf
